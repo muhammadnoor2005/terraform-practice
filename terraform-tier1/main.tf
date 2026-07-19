@@ -54,7 +54,7 @@ resource "aws_security_group" "web_sg" {
 }
 
 # Create an EC2 instance
-resource "aws_instance" "web" {
+resource "aws_instance" "frontend" {
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   key_name               = var.key_name
@@ -64,6 +64,9 @@ resource "aws_instance" "web" {
     Name = "tier1-web-instance"
   }
 
+  lifecycle {
+    ignore_changes = [tags]
+  }
 }
 
 # allocate elastic ip
@@ -76,6 +79,6 @@ resource "aws_eip" "web_eip" {
 }
 
 resource "aws_eip_association" "web_eip_assoc" {
-  instance_id   = aws_instance.web.id
+  instance_id   = aws_instance.frontend.id
   allocation_id = aws_eip.web_eip.id
 }
